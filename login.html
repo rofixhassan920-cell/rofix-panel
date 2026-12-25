@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login · ROFIX BOT 22</title>
+  <style>
+    :root{
+      --bg0:#030000;--bg1:#140202;
+      --border:rgba(255,40,40,.35);
+      --muted:rgba(255,195,195,.68);
+      --text:rgba(255,245,245,.95);
+      --red:#ff1a1a;--red2:#ff4d4d;--red-dark:#8a0000;
+      --shadow:0 18px 60px rgba(0,0,0,.85);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background-color:#040000;
+      background-image:
+        radial-gradient(1100px 600px at 15% 10%, rgba(255,0,0,.24), transparent 60%),
+        radial-gradient(900px 550px at 85% 20%, rgba(180,0,0,.26), transparent 55%),
+        radial-gradient(800px 500px at 50% 95%, rgba(255,30,30,.16), transparent 60%),
+        linear-gradient(rgba(4,0,0,.72), rgba(4,0,0,.88)),
+        url('/logo.png');
+      background-repeat:no-repeat;
+      background-position:center, center, center, center, center;
+      background-size:cover, cover, cover, cover, min(88vw, 540px);
+      background-attachment:fixed;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      overflow-x:hidden;
+    }
+
+    /* توهج أحمر خفيف في الخلفية */
+    body:before{
+      content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+      background:radial-gradient(circle at 50% 45%, rgba(255,20,20,.15), transparent 55%);
+      animation:bgPulse 7s ease-in-out infinite alternate;
+    }
+    @keyframes bgPulse{from{opacity:.55}to{opacity:1}}
+
+    .login-card{
+      position:relative;z-index:2;
+      width:100%;
+      max-width:430px;
+      background:linear-gradient(180deg, rgba(45,0,0,.72), rgba(8,0,0,.88));
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:26px 22px 22px;
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(16px);
+      -webkit-backdrop-filter:blur(16px);
+      overflow:hidden;
+      animation:cardIn .5s ease;
+    }
+    @keyframes cardIn{
+      from{opacity:0;transform:translateY(14px) scale(.98)}
+      to{opacity:1;transform:translateY(0) scale(1)}
+    }
+    .login-card:before{
+      content:"";position:absolute;top:0;left:0;right:0;height:2px;
+      background:linear-gradient(90deg,transparent,#ff1a1a,#ff8080,#ff1a1a,transparent);
+      opacity:.9;
+    }
+
+    /* الشعار المتحرك */
+    .logo-stage{
+      position:relative;
+      width:116px;height:116px;
+      margin:0 auto 14px;
+      display:flex;align-items:center;justify-content:center;
+      animation:float 5s ease-in-out infinite;
+    }
+    .logo-ring{
+      position:absolute;inset:-5px;
+      border-radius:50%;
+      background:conic-gradient(#ff1a1a, #7a0000, #ff4d4d, #ff1a1a);
+      filter:blur(8px);
+      opacity:.9;
+      animation:spin 6s linear infinite;
+    }
+    .logo-ring-inner{
+      position:absolute;inset:0;
+      border-radius:50%;
+      border:1.5px solid rgba(255,50,50,.75);
+      box-shadow:0 0 24px rgba(255,0,0,.75), inset 0 0 16px rgba(255,50,50,.35);
+    }
+    .logo-img{
+      position:relative;z-index:2;
+      width:100px;height:100px;
+      border-radius:50%;
+      object-fit:cover;
+      border:2px solid rgba(255,50,50,.85);
+      box-shadow:0 0 26px rgba(255,0,0,.8);
+      background:#050000;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes float{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-7px)}
+    }
+
+    .panel-title{
+      margin:0;
+      text-align:center;
+      font-size:1.45rem;
+      font-weight:950;
+      letter-spacing:1.2px;
+      background:linear-gradient(90deg,#ff1a1a,#ffffff,#ff4d4d);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+      text-shadow:0 0 22px rgba(255,0,0,.35);
+    }
+    .panel-sub{
+      margin:6px 0 20px;
+      text-align:center;
+      color:var(--muted);
+      font-size:.82rem;
+    }
+
+    .field{margin-bottom:12px;position:relative}
+    .field label{
+      display:block;
+      font-size:11px;
+      font-weight:900;
+      color:#ff9d9d;
+      text-transform:uppercase;
+      letter-spacing:.6px;
+      margin-bottom:6px;
+    }
+    .field input{
+      width:100%;
+      padding:13px 14px;
+      border-radius:14px;
+      border:1px solid rgba(255,50,50,.35);
+      background:rgba(0,0,0,.55);
+      color:#fff0f0;
+      outline:none;
+      font-size:14px;
+      transition:.15s;
+    }
+    .field input::placeholder{color:rgba(255,180,180,.45)}
+    .field input:focus{
+      border-color:#ff3b3b;
+      box-shadow:0 0 16px rgba(255,0,0,.35);
+      background:rgba(20,0,0,.75);
+    }
+    /* إصلاح خلفية المتصفح البيضاء عند الحفظ التلقائي */
+    .field input:-webkit-autofill,
+    .field input:-webkit-autofill:hover,
+    .field input:-webkit-autofill:focus{
+      -webkit-box-shadow:0 0 0 1000px #120000 inset !important;
+      -webkit-text-fill-color:#fff0f0 !important;
+      border-color:rgba(255,50,50,.5) !important;
+      transition:background-color 5000s ease-in-out 0s;
+    }
+
+    .pw-wrap{position:relative}
+    .pw-wrap input{padding-right:46px}
+    .pw-toggle{
+      position:absolute;
+      right:10px;top:50%;
+      transform:translateY(-50%);
+      background:transparent;border:0;
+      color:#ff8a8a;
+      font-size:16px;
+      cursor:pointer;
+      padding:6px;
+    }
+    .pw-toggle:hover{color:#fff}
+
+    .msg{
+      min-height:18px;
+      margin:6px 0 12px;
+      font-size:12px;
+      font-weight:800;
+      color:#ff8a8a;
+      text-align:center;
+    }
+
+    .btn-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:4px;
+    }
+    .btn{
+      padding:13px 14px;
+      border-radius:14px;
+      border:1px solid rgba(255,50,50,.4);
+      background:rgba(255,20,20,.1);
+      color:var(--text);
+      font-weight:950;
+      font-size:13px;
+      cursor:pointer;
+      transition:.15s;
+    }
+    .btn:hover{
+      transform:translateY(-1px);
+      background:rgba(255,20,20,.22);
+      border-color:rgba(255,60,60,.85);
+      box-shadow:0 0 18px rgba(255,0,0,.3);
+    }
+    .btn-primary{
+      border:0;
+      background:linear-gradient(135deg,#ff1a1a,#b30000,#ff4d4d);
+      background-size:200% auto;
+      color:#fff;
+      box-shadow:0 10px 28px rgba(255,0,0,.45);
+    }
+    .btn-primary:hover{
+      background-position:right center;
+      box-shadow:0 0 26px rgba(255,30,30,.75);
+    }
+    .btn-primary:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+
+    .foot{
+      margin-top:16px;
+      text-align:center;
+      font-size:11px;
+      color:rgba(255,185,185,.55);
+      line-height:1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-card">
+    <div class="logo-stage">
+      <div class="logo-ring"></div>
+      <div class="logo-ring-inner"></div>
+      <img src="/logo.png" alt="ROFIX BOT 22" class="logo-img"
+           onerror="if(this.src.indexOf('/static/logo.png')<0){this.src='/static/logo.png'}else{this.style.display='none'}">
+    </div>
+
+    <h1 class="panel-title">ROFIX BOT 22</h1>
+    <div class="panel-sub">HOST CONTROL PANEL — Login to your account</div>
+
+    <form id="loginForm" onsubmit="return doLogin(event)">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" placeholder="Enter username" autocomplete="username" required />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pw-wrap">
+          <input id="password" name="password" type="password" placeholder="Enter password" autocomplete="current-password" required />
+          <button type="button" class="pw-toggle" onclick="togglePw()" id="pwBtn" title="Show/Hide password">👁</button>
+        </div>
+      </div>
+
+      <div class="msg" id="msg"></div>
+
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary" id="loginBtn">Login</button>
+        <button type="button" class="btn" onclick="location.href='/create'">Create</button>
+      </div>
+    </form>
+
+    <div class="foot">
+      Admin access is restricted 🔒<br>ROFIX BOT 22 • Secure Panel
+    </div>
+  </div>
+
+<script>
+  function togglePw(){
+    const p = document.getElementById('password');
+    const b = document.getElementById('pwBtn');
+    if(p.type === 'password'){
+      p.type = 'text';
+      b.textContent = '🙈';
+    } else {
+      p.type = 'password';
+      b.textContent = '👁';
+    }
+  }
+
+  async function doLogin(e){
+    e.preventDefault();
+    const msg = document.getElementById('msg');
+    const btn = document.getElementById('loginBtn');
+
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+
+    msg.textContent = '';
+    if(!username || !password){
+      msg.textContent = 'Please enter username and password';
+      return false;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Logging in...';
+
+    try{
+      const res = await fetch('/api/auth/login', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({username, password})
+      });
+      const data = await res.json().catch(()=>({success:false, message:'Server error'}));
+
+      if(!data.success){
+        msg.textContent = data.message || 'Invalid credentials';
+        btn.disabled = false;
+        btn.textContent = 'Login';
+        return false;
+      }
+
+      location.href = data.is_admin ? '/admin' : '/';
+    }catch(err){
+      msg.textContent = 'Connection failed. Is bot.py running?';
+      btn.disabled = false;
+      btn.textContent = 'Login';
+    }
+    return false;
+  }
+</script>
+</body>
+</html>

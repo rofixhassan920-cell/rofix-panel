@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Panel · ROFIX BOT 22</title>
+  <style>
+    :root{
+      --bg0:#030000;--bg1:#140202;
+      --glass:rgba(255,255,255,.04);
+      --border:rgba(255,40,40,.32);
+      --muted:rgba(255,195,195,.68);
+      --text:rgba(255,245,245,.95);
+      --red:#ff1a1a;--red2:#ff4d4d;--red-dark:#8a0000;--crimson:#d90429;
+      --danger:#ff2424;--ok:#ff3b3b;--warn:#ff8a3d;
+      --shadow:0 18px 60px rgba(0,0,0,.8);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{min-height:100%}
+    body{
+      margin:0;color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background-color:#040000;
+      background-image:
+        radial-gradient(1100px 600px at 15% 10%, rgba(255,0,0,.22), transparent 60%),
+        radial-gradient(900px 550px at 85% 20%, rgba(180,0,0,.25), transparent 55%),
+        radial-gradient(800px 500px at 50% 95%, rgba(255,30,30,.15), transparent 60%),
+        linear-gradient(rgba(4,0,0,.72), rgba(4,0,0,.86)),
+        url('/logo.png');
+      background-repeat:no-repeat;
+      background-position:center, center, center, center, center;
+      background-size:cover, cover, cover, cover, min(86vw, 520px);
+      background-attachment:fixed;
+      overflow-x:hidden;
+    }
+
+    /* طبقة توهج إضافية */
+    body:before{
+      content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+      background:radial-gradient(circle at 50% 45%, rgba(255,20,20,.12), transparent 55%);
+      animation:bgPulse 7s ease-in-out infinite alternate;
+    }
+    @keyframes bgPulse{
+      from{opacity:.55}
+      to{opacity:1}
+    }
+
+    /* ===== TOPBAR ===== */
+    .top{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:12px;flex-wrap:wrap;
+      padding:12px 16px;
+      border-bottom:1px solid var(--border);
+      background:rgba(8,0,0,.82);
+      backdrop-filter:blur(14px);
+      -webkit-backdrop-filter:blur(14px);
+      position:sticky;top:0;z-index:20;
+      box-shadow:0 8px 30px rgba(0,0,0,.7);
+    }
+    .brand{display:flex;align-items:center;gap:11px;cursor:pointer;min-width:0}
+    .brand .logo-box{
+      width:44px;height:44px;border-radius:14px;overflow:hidden;
+      border:1.5px solid rgba(255,30,30,.75);
+      box-shadow:0 0 18px rgba(255,20,20,.65),0 0 32px rgba(255,0,0,.35);
+      background:#0a0000;
+      display:grid;place-items:center;flex-shrink:0;
+    }
+    .brand .logo-box img{width:100%;height:100%;object-fit:cover;display:block}
+    .brand .title{
+      font-weight:950;letter-spacing:.8px;font-size:15px;
+      background:linear-gradient(90deg,#ff1a1a,#ffffff,#ff4d4d);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+      line-height:1.1;white-space:nowrap;
+    }
+    .brand .sub{
+      display:block;font-weight:700;color:var(--muted);font-size:11px;margin-top:2px;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;
+    }
+
+    .btn{
+      padding:10px 14px;border-radius:12px;
+      border:1px solid var(--border);
+      background:rgba(255,20,20,.08);
+      color:var(--text);font-weight:800;font-size:12px;cursor:pointer;
+      transition:.15s;
+    }
+    .btn:hover{
+      transform:translateY(-1px);
+      border-color:rgba(255,60,60,.8);
+      background:rgba(255,20,20,.2);
+      box-shadow:0 0 18px rgba(255,0,0,.35);
+    }
+    .btn-accent{
+      border:0;
+      background:linear-gradient(135deg,#ff1a1a,#b30000,#ff4d4d);
+      background-size:200% auto;
+      color:#fff;font-weight:950;
+      box-shadow:0 10px 28px rgba(255,0,0,.45);
+    }
+    .btn-accent:hover{background-position:right center;box-shadow:0 0 26px rgba(255,30,30,.75)}
+    .btn-danger{
+      border-color:rgba(255,40,40,.55);
+      background:rgba(255,0,0,.18);
+      color:#ffdada;
+    }
+    .btn-danger:hover{border-color:#ff2424;box-shadow:0 0 16px rgba(255,0,0,.5)}
+
+    /* ===== WRAP & STATS ===== */
+    .wrap{max-width:1240px;margin:20px auto 70px;padding:0 16px;width:100%;position:relative;z-index:2}
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+      gap:12px;
+    }
+    .card{
+      background:linear-gradient(180deg, rgba(40,0,0,.72), rgba(10,0,0,.82));
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:14px 15px;
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(14px);
+      -webkit-backdrop-filter:blur(14px);
+      position:relative;overflow:hidden;
+      transition:.18s;
+    }
+    .card:before{
+      content:"";position:absolute;top:0;left:0;right:0;height:2px;
+      background:linear-gradient(90deg,transparent,#ff1a1a,#ff8080,#ff1a1a,transparent);
+      opacity:.85;
+    }
+    .card:hover{transform:translateY(-3px);border-color:rgba(255,50,50,.75);box-shadow:0 14px 38px rgba(255,0,0,.25)}
+    .k{color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px}
+    .v{font-size:22px;font-weight:950;margin-top:6px;color:#ff2a2a;text-shadow:0 0 14px rgba(255,0,0,.55)}
+    .v.gold{color:#ff5c5c;text-shadow:0 0 14px rgba(255,60,60,.55)}
+    .v.green{color:#ff3b3b;text-shadow:0 0 14px rgba(255,40,40,.55)}
+    .v.red{color:#ff8080;text-shadow:0 0 14px rgba(255,0,0,.65)}
+    .rules{font-size:12px !important;line-height:1.5;color:#ffdada !important;text-shadow:none !important;font-weight:800}
+
+    h2{
+      margin:24px 0 10px;
+      font-size:17px;font-weight:950;letter-spacing:.6px;text-transform:uppercase;
+      color:#fff;
+      display:flex;align-items:center;gap:8px;
+      text-shadow:0 0 14px rgba(255,0,0,.5);
+    }
+    h2:before{
+      content:"";width:5px;height:18px;border-radius:4px;
+      background:linear-gradient(180deg,#ff1a1a,#7a0000);
+      box-shadow:0 0 12px rgba(255,0,0,.8);
+    }
+
+    /* ===== TABLE ===== */
+    .table-wrap{
+      width:100%;overflow-x:auto;
+      border:1px solid var(--border);
+      border-radius:16px;
+      background:linear-gradient(180deg, rgba(30,0,0,.72), rgba(8,0,0,.85));
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(14px);
+      -webkit-backdrop-filter:blur(14px);
+    }
+    table{width:100%;border-collapse:collapse;min-width:680px}
+    th,td{
+      padding:11px 12px;
+      border-bottom:1px solid rgba(255,40,40,.14);
+      text-align:left;font-size:12.5px;
+      vertical-align:middle;
+    }
+    th{
+      color:#ffb8b8;
+      text-transform:uppercase;letter-spacing:.5px;font-size:11px;font-weight:950;
+      background:rgba(255,0,0,.1);
+      white-space:nowrap;
+    }
+    tr:last-child td{border-bottom:0}
+    tbody tr:hover{background:rgba(255,20,20,.08)}
+
+    .tag{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:4px 9px;border-radius:999px;
+      background:rgba(0,0,0,.45);
+      border:1px solid rgba(255,50,50,.3);
+      font-weight:900;font-size:10.5px;letter-spacing:.4px;
+      white-space:nowrap;
+    }
+    .tag:before{content:"";width:6px;height:6px;border-radius:50%;background:rgba(255,180,180,.5)}
+    .tag.ok{color:#ff3b3b;border-color:rgba(255,50,50,.65)}
+    .tag.ok:before{background:#ff1a1a;box-shadow:0 0 8px #ff1a1a}
+    .tag.bad{color:#ffb3b3;border-color:rgba(255,120,120,.6)}
+    .tag.bad:before{background:#ffb3b3;box-shadow:0 0 8px #ffb3b3}
+    .tag.mid{color:#ff8a3d;border-color:rgba(255,138,61,.55)}
+    .tag.mid:before{background:#ff8a3d;box-shadow:0 0 8px #ff8a3d}
+
+    .actions{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+    .actions .btn{padding:7px 10px;font-size:11px;border-radius:9px;white-space:nowrap}
+
+    .row-tools{
+      display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+      margin:12px 0;
+    }
+    input{
+      padding:11px 14px;border-radius:12px;
+      border:1px solid var(--border);
+      background:rgba(10,0,0,.72);color:#fff0f0;outline:none;
+      font-size:13px;min-width:220px;
+    }
+    input:focus{border-color:#ff3b3b;box-shadow:0 0 14px rgba(255,0,0,.35)}
+    .msg{color:var(--muted);font-size:12px;font-weight:700}
+
+    .empty-row td{text-align:center;color:var(--muted);padding:24px}
+
+    /* ===== MOBILE RESPONSIVE CARDS ===== */
+    @media (max-width: 720px){
+      body{
+        background-size:cover, cover, cover, cover, min(92vw, 380px);
+      }
+      .top{padding:10px 12px}
+      .brand .title{font-size:13px}
+      .brand .sub{max-width:130px}
+      .wrap{padding:0 12px}
+      .v{font-size:19px}
+      input{min-width:100%;flex:1}
+
+      .table-wrap{
+        overflow-x:visible;
+        border:0;
+        background:transparent;
+        box-shadow:none;
+        backdrop-filter:none;
+        -webkit-backdrop-filter:none;
+      }
+      table{min-width:0;width:100%;display:block}
+      thead{display:none}
+      tbody{display:flex;flex-direction:column;gap:12px}
+      tbody tr{
+        display:flex;
+        flex-direction:column;
+        gap:6px;
+        background:linear-gradient(180deg, rgba(40,0,0,.78), rgba(8,0,0,.88));
+        border:1px solid var(--border);
+        border-radius:16px;
+        padding:14px;
+        box-shadow:var(--shadow);
+        backdrop-filter:blur(12px);
+        -webkit-backdrop-filter:blur(12px);
+      }
+      tbody tr:hover{background:linear-gradient(180deg, rgba(55,0,0,.82), rgba(12,0,0,.9))}
+      tbody td{
+        border:0;
+        padding:4px 0;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:10px;
+        text-align:right;
+        word-break:break-word;
+      }
+      tbody td::before{
+        font-size:10.5px;
+        font-weight:900;
+        color:#ff9d9d;
+        text-transform:uppercase;
+        letter-spacing:.5px;
+        text-align:left;
+        flex-shrink:0;
+      }
+      #serversT td:nth-child(1)::before{content:"Folder"}
+      #serversT td:nth-child(2)::before{content:"Name"}
+      #serversT td:nth-child(3)::before{content:"Owner"}
+      #serversT td:nth-child(4)::before{content:"Main"}
+      #serversT td:nth-child(5)::before{content:"Status"}
+      #serversT td:nth-child(6)::before{content:"Ban"}
+
+      #usersT td:nth-child(1)::before{content:"Username"}
+      #usersT td:nth-child(2)::before{content:"Email"}
+      #usersT td:nth-child(3)::before{content:"Servers"}
+      #usersT td:nth-child(4)::before{content:"Active"}
+      #usersT td:nth-child(5)::before{content:"Premium"}
+      #usersT td:nth-child(6)::before{content:"Actions"}
+
+      .actions{justify-content:flex-end;flex-wrap:wrap}
+      .empty-row td{justify-content:center}
+      .empty-row td::before{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand" onclick="location.href='/'">
+      <div class="logo-box">
+        <img src="/logo.png" alt="ROFIX BOT 22"
+             onerror="if(this.src.indexOf('/static/logo.png')<0){this.src='/static/logo.png'}else{this.style.display='none';this.parentNode.innerHTML='⚙';}">
+      </div>
+      <div>
+        <div class="title">ROFIX BOT 22</div>
+        <span class="sub">⚙ ADMIN CONTROL PANEL</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="location.href='/'">🏠 Panel</button>
+      <button class="btn btn-danger" onclick="location.href='/logout'">Logout</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="grid">
+      <div class="card"><div class="k">Servers Total</div><div class="v" id="st_total">0</div></div>
+      <div class="card"><div class="k">Running</div><div class="v green" id="st_run">0</div></div>
+      <div class="card"><div class="k">Installing / Starting</div><div class="v gold" id="st_ins">0</div></div>
+      <div class="card"><div class="k">Banned Servers</div><div class="v red" id="st_ban">0</div></div>
+    </div>
+
+    <div class="grid" style="margin-top:12px">
+      <div class="card"><div class="k">Users Total</div><div class="v" id="u_total">0</div></div>
+      <div class="card"><div class="k">Active Users</div><div class="v green" id="u_active">0</div></div>
+      <div class="card"><div class="k">Premium Users</div><div class="v gold" id="u_premium">0</div></div>
+      <div class="card"><div class="k">Rules</div><div class="v rules">Normal = 1 server<br>Premium = 16 servers</div></div>
+    </div>
+
+    <div class="row-tools">
+      <button class="btn btn-accent" onclick="refreshAll()">🔄 Refresh</button>
+      <span class="msg" id="msg"></span>
+    </div>
+
+    <h2>Servers</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Folder</th>
+            <th>Name</th>
+            <th>Owner</th>
+            <th>Main</th>
+            <th>Status</th>
+            <th>Ban</th>
+          </tr>
+        </thead>
+        <tbody id="serversT"></tbody>
+      </table>
+    </div>
+
+    <h2 style="margin-top:26px">Users</h2>
+    <div class="row-tools">
+      <input id="searchUser" placeholder="🔍 search username..." oninput="filterUsers()">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Servers</th>
+            <th>Active</th>
+            <th>Premium</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="usersT"></tbody>
+      </table>
+    </div>
+
+    <div class="msg" style="margin-top:12px">Admin can ban/unban users and set premium.</div>
+  </div>
+
+<script>
+let usersCache = [];
+
+function escapeHtml(s){
+  return String(s ?? '')
+    .replaceAll('&','&amp;')
+    .replaceAll('<','&lt;')
+    .replaceAll('>','&gt;')
+    .replaceAll('"','&quot;')
+    .replaceAll("'","&#039;");
+}
+
+function clean(v, fallback){
+  if (v === undefined || v === null) return fallback || '';
+  const s = String(v).trim();
+  if (!s || s.toLowerCase() === 'undefined' || s.toLowerCase() === 'null') return fallback || '';
+  return s;
+}
+
+function tagStatus(s){
+  const st = (s || '').toLowerCase();
+  if(st === 'running') return '<span class="tag ok">RUNNING</span>';
+  if(st === 'installing' || st === 'starting') return '<span class="tag mid">INSTALLING</span>';
+  if(st === 'banned') return '<span class="tag bad">BANNED</span>';
+  return '<span class="tag">OFFLINE</span>';
+}
+
+async function refreshStats(){
+  try{
+    const r = await fetch('/api/admin/quickstats');
+    const d = await r.json();
+    const s = d.stats || {};
+    document.getElementById('st_total').textContent = s.servers_total || 0;
+    document.getElementById('st_run').textContent = s.servers_running || 0;
+    document.getElementById('st_ins').textContent = s.servers_installing || 0;
+    document.getElementById('st_ban').textContent = s.servers_banned || 0;
+    document.getElementById('u_total').textContent = s.users_total || 0;
+    document.getElementById('u_active').textContent = s.users_active || 0;
+    document.getElementById('u_premium').textContent = s.users_premium || 0;
+  }catch(e){}
+}
+
+async function refreshServers(){
+  const t = document.getElementById('serversT');
+  try{
+    const r = await fetch('/api/admin/servers');
+    const d = await r.json();
+    const servers = d.servers || [];
+    if(!servers.length){
+      t.innerHTML = '<tr class="empty-row"><td colspan="6">No servers found</td></tr>';
+      return;
+    }
+    t.innerHTML = servers.map(s => {
+      const folder = clean(s.folder, '-');
+      const owner = clean(s.owner, '-');
+      const key = clean(s.key) || `${owner}::${folder}`;
+      const name = clean(s.display_name) || clean(s.name) || clean(s.title) || clean(s.folder) || 'Unnamed Server';
+      const main = clean(s.startup_file, '-');
+      return `
+        <tr>
+          <td>${escapeHtml(folder)}</td>
+          <td><b>${escapeHtml(name)}</b></td>
+          <td>${escapeHtml(owner)}</td>
+          <td>${escapeHtml(main)}</td>
+          <td>${tagStatus(s.status)}</td>
+          <td>
+            <div class="actions">
+              ${s.banned
+                ? `<button class="btn" onclick="banServer('${escapeHtml(key)}','${escapeHtml(folder)}','${escapeHtml(owner)}', false)">Unban</button>`
+                : `<button class="btn btn-danger" onclick="banServer('${escapeHtml(key)}','${escapeHtml(folder)}','${escapeHtml(owner)}', true)">Ban</button>`}
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+  }catch(e){
+    t.innerHTML = '<tr class="empty-row"><td colspan="6">Failed to load servers</td></tr>';
+  }
+}
+
+async function banServer(key, folder, owner, banned){
+  await fetch('/api/admin/server/ban', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({key, folder, owner, banned})
+  });
+  refreshAll();
+}
+
+async function refreshUsers(){
+  const t = document.getElementById('usersT');
+  try{
+    const r = await fetch('/api/admin/users');
+    const d = await r.json();
+    usersCache = d.users || [];
+    renderUsers(usersCache);
+  }catch(e){
+    t.innerHTML = '<tr class="empty-row"><td colspan="6">Failed to load users</td></tr>';
+  }
+}
+
+function renderUsers(arr){
+  const t = document.getElementById('usersT');
+  if(!arr.length){
+    t.innerHTML = '<tr class="empty-row"><td colspan="6">No users found</td></tr>';
+    return;
+  }
+  t.innerHTML = arr.map(u => {
+    const username = clean(u.username, '-');
+    const email = clean(u.email, '-');
+    const servers = u.servers ?? 0;
+    return `
+      <tr>
+        <td><b>${escapeHtml(username)}</b></td>
+        <td>${escapeHtml(email)}</td>
+        <td>${escapeHtml(servers)}</td>
+        <td>${u.active ? '<span class="tag ok">ACTIVE</span>' : '<span class="tag bad">BANNED</span>'}</td>
+        <td>${u.premium ? '<span class="tag ok">PREMIUM</span>' : '<span class="tag">NORMAL</span>'}</td>
+        <td>
+          <div class="actions">
+            <button class="btn ${u.active ? 'btn-danger' : ''}" onclick="setActive('${escapeHtml(username)}', ${u.active ? 'false' : 'true'})">${u.active ? 'Ban' : 'Unban'}</button>
+            <button class="btn" onclick="setPremium('${escapeHtml(username)}', ${u.premium ? 'false' : 'true'})">${u.premium ? 'Remove Premium' : 'Make Premium'}</button>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+async function setActive(username, active){
+  await fetch('/api/admin/user/update', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({username, active})
+  });
+  refreshUsers(); refreshStats();
+}
+
+async function setPremium(username, premium){
+  await fetch('/api/admin/user/update', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({username, premium})
+  });
+  refreshUsers(); refreshStats();
+}
+
+function filterUsers(){
+  const q = (document.getElementById('searchUser').value || '').toLowerCase().trim();
+  if(!q) return renderUsers(usersCache);
+  renderUsers(usersCache.filter(u => (u.username || '').toLowerCase().includes(q)));
+}
+
+async function refreshAll(){
+  const msg = document.getElementById('msg');
+  msg.textContent = 'Refreshing...';
+  await Promise.all([refreshStats(), refreshServers(), refreshUsers()]);
+  msg.textContent = 'Done ✅';
+}
+
+document.addEventListener('DOMContentLoaded', refreshAll);
+</script>
+</body>
+</html>

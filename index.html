@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ROFIX BOT 22 — Panel</title>
+
+  <style>
+    :root{
+      --bg0:#030000;--bg1:#140202;
+      --glass:rgba(255,255,255,.04);
+      --border:rgba(255,40,40,.32);
+      --muted:rgba(255,195,195,.68);
+      --text:rgba(255,245,245,.95);
+      --red:#ff1a1a;--red2:#ff4d4d;--red-dark:#8a0000;
+      --danger:#ff2424;--ok:#ff3b3b;--warn:#ff8a3d;
+      --shadow:0 18px 60px rgba(0,0,0,.8);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background-color:#040000;
+      background-image:
+        radial-gradient(1100px 600px at 15% 10%, rgba(255,0,0,.22), transparent 60%),
+        radial-gradient(900px 550px at 85% 20%, rgba(180,0,0,.25), transparent 55%),
+        radial-gradient(800px 500px at 50% 95%, rgba(255,30,30,.15), transparent 60%),
+        linear-gradient(rgba(4,0,0,.72), rgba(4,0,0,.86)),
+        url('/logo.png');
+      background-repeat:no-repeat;
+      background-position:center, center, center, center, center;
+      background-size:cover, cover, cover, cover, min(86vw, 520px);
+      background-attachment:fixed;
+      overflow-x:hidden;
+    }
+
+    /* TOPBAR */
+    .topbar{
+      position:sticky;top:0;z-index:20;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(8,0,0,.82);
+      border-bottom:1px solid var(--border);
+      box-shadow:0 8px 30px rgba(0,0,0,.7);
+    }
+    .topbar-inner{
+      max-width:1240px;margin:0 auto;
+      padding:12px 16px;
+      display:flex;gap:12px;
+      align-items:center;justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .brand{
+      display:flex;align-items:center;gap:12px;
+      font-weight:900;letter-spacing:.8px;text-transform:uppercase;
+      cursor:pointer;
+    }
+    .brand .logo{
+      width:44px;height:44px;border-radius:14px;
+      overflow:hidden;position:relative;
+      border:1.5px solid rgba(255,30,30,.75);
+      box-shadow: 0 0 20px rgba(255,20,20,.65), 0 0 34px rgba(255,0,0,.35);
+      display:grid;place-items:center;flex-shrink:0;
+      background:#0a0000;
+    }
+    .brand .logo img{width:100%;height:100%;object-fit:cover;display:block}
+    .brand .title{
+      background:linear-gradient(90deg,#ff1a1a,#ffffff,#ff4d4d);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+      font-size:16px;line-height:1.1;font-weight:950;
+    }
+    .brand .sub{
+      display:block;font-weight:700;color:var(--muted);
+      font-size:11px;letter-spacing:.3px;margin-top:2px;text-transform:none
+    }
+
+    .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .btn{
+      border:1px solid var(--border);
+      background: rgba(255,20,20,.08);
+      color: var(--text);
+      padding:10px 14px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight:800;
+      font-size:12px;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      border-color: rgba(255,60,60,.8);
+      background: rgba(255,20,20,.2);
+      box-shadow:0 0 18px rgba(255,0,0,.35);
+    }
+    .btn-primary{
+      background: linear-gradient(135deg, #ff1a1a, #b30000, #ff4d4d);
+      background-size:200% auto;
+      color:#fff;
+      border:0;
+      font-weight:950;
+      box-shadow: 0 10px 30px rgba(255,0,0,.45);
+    }
+    .btn-primary:hover{
+      background-position:right center;
+      box-shadow: 0 0 28px rgba(255,30,30,.75);
+    }
+    .btn-danger{
+      background: rgba(255,0,0,.16);
+      border-color: rgba(255,40,40,.55);
+      color: #ffdada;
+    }
+    .btn-danger:hover{border-color:var(--danger);box-shadow:0 0 18px rgba(255,0,0,.5)}
+    .btn-mini{padding:7px 10px;border-radius:10px;font-size:11px}
+
+    .container{max-width:1240px;margin:20px auto 70px;padding:0 16px;position:relative;z-index:2}
+
+    /* HERO */
+    .hero{
+      position:relative;
+      width:100%;
+      padding:26px 18px 24px;
+      margin-bottom:18px;
+      border-radius:24px;
+      border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(45,0,0,.72), rgba(10,0,0,.82));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      text-align:center;
+      overflow:hidden;
+    }
+    .hero:after{
+      content:"";position:absolute;inset:-40%;
+      background: conic-gradient(from 0deg, transparent, rgba(255,0,0,.14), transparent, rgba(255,80,80,.12), transparent);
+      animation: spinSlow 14s linear infinite;
+      pointer-events:none;
+    }
+    .hero-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+
+    .logo-stage{
+      position:relative;
+      width:150px;height:150px;
+      display:flex;align-items:center;justify-content:center;
+      margin-bottom:14px;
+      animation: float 5s ease-in-out infinite;
+    }
+    .logo-ring{
+      position:absolute;inset:-5px;
+      border-radius:50%;
+      background: conic-gradient(#ff1a1a, #7a0000, #ff4d4d, #ff1a1a);
+      filter: blur(8px);
+      opacity:.9;
+      animation: spin 6s linear infinite;
+    }
+    .logo-ring-inner{
+      position:absolute;inset:0;
+      border-radius:50%;
+      border:1.5px solid rgba(255,40,40,.75);
+      box-shadow:0 0 24px rgba(255,0,0,.75), inset 0 0 16px rgba(255,50,50,.35);
+    }
+    .hero-logo{
+      position:relative;z-index:2;
+      width:130px;height:130px;
+      border-radius:50%;
+      object-fit:cover;
+      border:2px solid rgba(255,40,40,.85);
+      box-shadow:0 0 28px rgba(255,0,0,.8), 0 0 55px rgba(255,30,30,.35);
+      background:#050000;
+    }
+
+    .hero-title{
+      margin:0;
+      font-size:1.55rem;
+      font-weight:950;
+      letter-spacing:1.2px;
+      background:linear-gradient(90deg, #ff1a1a, #ffffff, #ff4d4d);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+      text-shadow:0 0 24px rgba(255,0,0,.35);
+    }
+    .hero-sub{
+      margin-top:6px;
+      color:var(--muted);
+      font-size:.85rem;
+      max-width:560px;
+    }
+
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes spinSlow{to{transform:rotate(360deg)}}
+    @keyframes float{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-9px)}
+    }
+
+    /* SERVER CARDS */
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(255px, 1fr));
+      gap:14px;
+      width:100%;
+    }
+    .card{
+      border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(45,0,0,.72), rgba(10,0,0,.84));
+      border-radius: var(--radius);
+      padding:18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      cursor:pointer;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+      position:relative;
+      overflow:hidden;
+      min-height: 128px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+    .card:before{
+      content:"";position:absolute;top:0;left:0;right:0;height:2px;
+      background:linear-gradient(90deg, transparent, #ff1a1a, #ff8080, transparent);
+      opacity:.85;
+    }
+    .card:hover{
+      transform: translateY(-4px);
+      border-color: rgba(255,60,60,.8);
+      box-shadow: 0 14px 38px rgba(255,0,0,.28);
+    }
+    .srv-title{
+      font-weight:950;letter-spacing:.5px;font-size:15px;margin:0;
+      color:#fff;word-break:break-word;
+    }
+    .srv-sub{margin-top:6px;color:var(--muted);font-size:12px;line-height:1.4;word-break:break-word}
+
+    .pill{
+      display:inline-flex;align-items:center;gap:7px;
+      padding:5px 11px;border-radius:999px;
+      border:1px solid rgba(255,60,60,.35);
+      background: rgba(0,0,0,.45);
+      font-size:11px;font-weight:900;
+      letter-spacing:.5px;margin-top:12px;
+      text-transform:uppercase;
+      width:fit-content;
+    }
+    .dot{width:8px;height:8px;border-radius:50%}
+    .pill.running .dot{background:#ff1a1a;box-shadow:0 0 10px #ff1a1a;animation:pulseDot 1.6s infinite}
+    .pill.installing .dot{background:#ff8a3d;box-shadow:0 0 10px #ff8a3d;animation:pulseDot 1.2s infinite}
+    .pill.banned .dot{background:#ffb3b3;box-shadow:0 0 10px #ffb3b3}
+    .pill.offline .dot{background:rgba(255,180,180,.4)}
+    @keyframes pulseDot{
+      0%,100%{opacity:1;transform:scale(1)}
+      50%{opacity:.45;transform:scale(1.25)}
+    }
+
+    .empty-state{
+      grid-column:1/-1;
+      text-align:center;
+      padding:36px 18px;
+      border:1px dashed var(--border);
+      border-radius:18px;
+      color:var(--muted);
+      background:rgba(30,0,0,.45);
+    }
+
+    /* SERVER VIEW */
+    #serverView{display:none}
+    .header-row{
+      display:flex;align-items:flex-start;justify-content:space-between;
+      gap:12px;flex-wrap:wrap;margin-top:6px;margin-bottom:12px;
+    }
+    .hleft h1{
+      margin:0;font-size:21px;font-weight:950;letter-spacing:.8px;text-transform:uppercase;
+      color:#fff;text-shadow:0 0 14px rgba(255,0,0,.5);
+    }
+    .hleft .muted{margin-top:5px;color:var(--muted);font-size:12px}
+
+    .tabs{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .tab{
+      border:1px solid var(--border);
+      background: rgba(255,20,20,.08);
+      color: var(--text);
+      padding:10px 15px;border-radius: 12px;
+      cursor:pointer;font-weight:900;font-size:12px;
+      transition:.15s;
+    }
+    .tab:hover{border-color:rgba(255,60,60,.8)}
+    .tab.active{
+      background: linear-gradient(135deg, #ff1a1a, #b30000, #ff4d4d);
+      color:#fff;border:0;
+      box-shadow: 0 10px 30px rgba(255,0,0,.45);
+    }
+
+    .panel{
+      margin-top:12px;
+      border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(40,0,0,.68), rgba(8,0,0,.84));
+      border-radius: var(--radius);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .grid-2{display:grid;grid-template-columns: 1fr 320px;gap:14px;padding:14px}
+    @media (max-width:920px){.grid-2{grid-template-columns:1fr}}
+
+    .console{
+      background: rgba(2,0,0,.82);
+      border:1px solid rgba(255,40,40,.28);
+      border-radius: 16px;
+      padding:14px;
+      height: 520px;
+      overflow:auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size:12.5px;
+      line-height:1.5;
+      white-space:pre-wrap;
+      color: rgba(255,225,225,.92);
+      box-shadow: inset 0 0 26px rgba(255,0,0,.12);
+    }
+    .side{display:flex;flex-direction:column;gap:10px}
+
+    .btn-block{
+      width:100%;
+      padding:12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,50,50,.35);
+      background: rgba(255,20,20,.1);
+      color: var(--text);
+      font-weight:950;
+      cursor:pointer;
+      transition: .15s ease;
+      letter-spacing:.5px;
+    }
+    .btn-block:hover{
+      transform: translateY(-1px);
+      background: rgba(255,20,20,.22);
+      border-color:rgba(255,60,60,.85);
+      box-shadow:0 0 18px rgba(255,0,0,.3);
+    }
+    .btn-block:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+    .btn-block.primary{
+      background: linear-gradient(135deg, #ff1a1a, #990000);
+      color:#fff; border:0;
+      box-shadow:0 10px 26px rgba(255,0,0,.45);
+    }
+    .btn-block.danger{
+      background: rgba(255,0,0,.2);
+      border-color: rgba(255,60,60,.6);
+      color: #ffdada;
+    }
+
+    .stat{
+      border:1px solid rgba(255,50,50,.25);
+      background: rgba(0,0,0,.42);
+      border-radius: 16px;
+      padding:12px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .stat .ico{
+      width:36px;height:36px;border-radius:14px;
+      display:grid;place-items:center;
+      background:rgba(255,20,20,.16);
+      border:1px solid rgba(255,40,40,.4);
+      flex-shrink:0;
+    }
+    .stat small{display:block;color:var(--muted);font-weight:800;letter-spacing:.4px;font-size:10px}
+    .stat b{display:block;margin-top:3px;font-size:13px;word-break:break-word}
+    #mainFileTxt{color:#ff5c5c;cursor:pointer}
+
+    /* FILE MANAGER */
+    .fm-top{
+      display:flex;align-items:flex-start;justify-content:space-between;
+      gap:12px;flex-wrap:wrap;
+      padding:14px;border-bottom:1px solid rgba(255,40,40,.18)
+    }
+    .path{color:var(--muted);font-size:12px;margin-top:6px;word-break:break-all}
+    .crumb a{color:#ff4d4d;text-decoration:none;font-weight:900}
+    .crumb .sep{color:rgba(255,200,200,.4);padding:0 6px}
+
+    .table-wrap{width:100%;overflow-x:auto}
+    .table{width:100%;border-collapse:collapse;min-width:520px}
+    .table th,.table td{padding:12px 14px;border-bottom:1px solid rgba(255,40,40,.14);font-size:13px;text-align:left}
+    .table th{color:#ffb8b8;font-weight:950;text-transform:uppercase;letter-spacing:.5px;font-size:11px;background:rgba(255,0,0,.08)}
+    .name-link{color:#ff4d4d;font-weight:900;cursor:pointer}
+    .name-link:hover{color:#fff}
+    .row-actions{white-space:nowrap}
+
+    /* MODALS & EDITOR */
+    .modal-backdrop{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.85);
+      display:none;
+      align-items:center; justify-content:center;
+      z-index:50;
+      padding:18px;
+      backdrop-filter: blur(6px);
+    }
+    .modal{
+      width:100%;
+      max-width:420px;
+      background: linear-gradient(180deg, rgba(40,0,0,.96), rgba(8,0,0,.98));
+      border:1px solid rgba(255,40,40,.5);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding:18px;
+    }
+    .modal h3{margin:0 0 12px 0;font-size:16px;color:#fff}
+    .modal input{
+      width:100%;
+      padding:12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,40,40,.4);
+      background: rgba(0,0,0,.55);
+      color: #fff0f0;
+      outline:none;
+      font-size:14px;
+    }
+    .modal input:focus{border-color:#ff4d4d;box-shadow:0 0 14px rgba(255,0,0,.3)}
+
+    #editor-modal{
+      display:none;
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.9);
+      z-index:60;
+      padding:14px;
+    }
+    .editor{
+      height:100%;
+      max-width:1200px;
+      margin:0 auto;
+      border-radius: 18px;
+      border:1px solid rgba(255,40,40,.45);
+      background: rgba(12,0,0,.94);
+      box-shadow: var(--shadow);
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+    }
+    .editor-top{
+      padding:12px 14px;
+      border-bottom:1px solid rgba(255,40,40,.22);
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      background:rgba(255,0,0,.1);
+    }
+    .editor-top .fn{font-weight:950;color:#ff5c5c;word-break:break-all;font-size:13px}
+    #ed-area{
+      flex:1;
+      background: transparent;
+      color: rgba(255,235,235,.95);
+      border:0;
+      outline:none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size:13px;
+      padding:14px;
+      resize:none;
+      line-height:1.55;
+    }
+
+    @media (max-width:600px){
+      body{background-size:cover, cover, cover, cover, min(92vw, 380px)}
+      .topbar-inner{padding:10px 12px}
+      .brand .title{font-size:14px}
+      .console{height:380px}
+      .logo-stage{width:125px;height:125px}
+      .hero-logo{width:108px;height:108px}
+      .hero-title{font-size:1.3rem}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="goHome()" title="Home">
+        <div class="logo">
+          <img src="/logo.png" alt="ROFIX BOT 22" onerror="if(this.src.indexOf('/static/logo.png')<0){this.src='/static/logo.png'}else{this.style.display='none';this.parentNode.innerHTML='🔥';}">
+        </div>
+        <div>
+          <div class="title">ROFIX BOT 22</div>
+          <span class="sub" id="pyHostTxt">Python Host: loading...</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="adminBtn" class="btn" style="display:none" onclick="location.href='/admin'">⚙ Admin</button>
+        <button id="homeBtn" class="btn" style="display:none" onclick="goHome()">🏠 Home</button>
+        <button id="newBtn" class="btn btn-primary">+ New Server</button>
+        <button class="btn btn-danger" onclick="location.href='/logout'">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container" id="homeView">
+    <div class="hero">
+      <div class="hero-content">
+        <div class="logo-stage">
+          <div class="logo-ring"></div>
+          <div class="logo-ring-inner"></div>
+          <img src="/logo.png" alt="ROFIX BOT 22" class="hero-logo"
+               onerror="if(this.src.indexOf('/static/logo.png')<0){this.src='/static/logo.png'}else{this.style.display='none'}">
+        </div>
+        <h1 class="hero-title">ROFIX BOT 22</h1>
+        <div class="hero-sub">Cloud Python Hosting Panel — Manage and run your servers with power 🔥</div>
+      </div>
+    </div>
+
+    <div class="grid" id="cardsContainer"></div>
+  </div>
+
+  <div class="container" id="serverView">
+    <div class="header-row">
+      <div class="hleft">
+        <h1 id="srvHeader">SERVER</h1>
+        <div class="muted" id="srvSub">Manage your server</div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" id="tabConsole" onclick="switchTab('console')">Console</button>
+        <button class="tab" id="tabFiles" onclick="switchTab('files')">File Manager</button>
+      </div>
+    </div>
+
+    <div class="panel" id="viewConsole">
+      <div class="grid-2">
+        <div class="console" id="logOut">Initializing...</div>
+        <div class="side">
+          <button id="btnStart" class="btn-block primary" onclick="srvAction('start')">▶ START</button>
+          <button class="btn-block" onclick="srvAction('restart')">🔄 RESTART</button>
+          <button class="btn-block danger" onclick="srvAction('stop')">⏹ STOP</button>
+
+          <div class="stat"><div class="ico">⚡</div><div><small>STATUS</small><b id="statusTxt">Offline</b></div></div>
+          <div class="stat"><div class="ico">🧠</div><div><small>RAM</small><b id="memTxt">0 MB</b></div></div>
+          <div class="stat"><div class="ico">💿</div><div><small>MAIN FILE</small><b id="mainFileTxt" onclick="changeStartup()">Click to set</b></div></div>
+          <div class="stat"><div class="ico">📡</div><div><small>IP</small><b id="ipTxt">0.0.0.0</b></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="viewFiles" style="display:none">
+      <div class="fm-top">
+        <div>
+          <div style="font-weight:950;font-size:16px;color:#fff">File Manager</div>
+          <div class="path" id="pathBar"></div>
+        </div>
+        <div class="actions">
+          <button id="btnBack" class="btn btn-mini" onclick="goUp()" style="display:none">⬅ Back</button>
+          <button class="btn btn-mini" onclick="newFolder()">📁 Create Folder</button>
+          <button class="btn btn-mini btn-primary" onclick="document.getElementById('uplFiles').click()">Upload Files</button>
+          <button class="btn btn-mini" onclick="document.getElementById('uplFolder').click()">Upload Folder</button>
+        </div>
+      </div>
+
+      <input type="file" id="uplFiles" multiple hidden onchange="doUploadFiles(this)">
+      <input type="file" id="uplFolder" webkitdirectory directory multiple hidden onchange="doUploadFolder(this)">
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Name</th><th>Size</th><th>Actions</th></tr></thead>
+          <tbody id="fileList"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="editor-modal">
+    <div class="editor">
+      <div class="editor-top">
+        <div class="fn" id="ed-title">file</div>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="saveFile()">💾 Save</button>
+          <button class="btn btn-danger" onclick="closeEditor()">Exit</button>
+        </div>
+      </div>
+      <textarea id="ed-area" spellcheck="false"></textarea>
+    </div>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="mTitle">Title</h3>
+      <input id="mIn" />
+      <div class="actions" style="justify-content:flex-end;margin-top:14px">
+        <button class="btn" onclick="closeM()">Cancel</button>
+        <button id="mConfirm" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let currentSrv = null, poll = null, currentFile = null;
+  let currentPath = '';
+
+  function isAuthPage(){
+    return location.pathname.startsWith('/login') || location.pathname.startsWith('/create');
+  }
+
+  function safeRedirect(url){
+    if (!isAuthPage()) location.href = url;
+  }
+
+  function statusClass(st){
+    st = (st||'').toLowerCase();
+    if(st==='running') return 'running';
+    if(st==='installing' || st==='starting') return 'installing';
+    if(st==='banned') return 'banned';
+    return 'offline';
+  }
+
+  function cleanName(v){
+    if (v === undefined || v === null) return '';
+    const s = String(v).trim();
+    if (!s || s.toLowerCase() === 'undefined' || s.toLowerCase() === 'null') return '';
+    return s;
+  }
+
+  async function loadPythonHost(){
+    const ipTxt = document.getElementById('pyHostTxt');
+    try{
+      const r = await fetch('/servers');
+      if (r.redirected){ safeRedirect(r.url); return; }
+      const d = await r.json();
+
+      const port = location.port || 5000;
+      if(!d.servers || d.servers.length === 0){
+        ipTxt.textContent = `Python Host: ${location.hostname}:${port}`;
+        return;
+      }
+
+      const first = d.servers[0];
+      const key = first.key || first.folder;
+      const s = await fetch(`/server/stats/${encodeURIComponent(key)}`);
+      if (s.redirected){ safeRedirect(s.url); return; }
+      const sd = await s.json();
+      const ip = sd.ip || location.hostname;
+      ipTxt.textContent = `Python Host: ${ip}:${port}`;
+    }catch(e){
+      const port = location.port || 5000;
+      ipTxt.textContent = `Python Host: ${location.hostname}:${port}`;
+    }
+  }
+
+  async function loadServers() {
+    const cont = document.getElementById('cardsContainer');
+    try{
+      const r = await fetch('/servers');
+      if (r.redirected){ safeRedirect(r.url); return; }
+      const d = await r.json();
+      cont.innerHTML = '';
+
+      fetch('/admin').then(res=>{
+        if(!res.redirected && res.status===200) document.getElementById('adminBtn').style.display='inline-block';
+      }).catch(()=>{});
+
+      const servers = d.servers || [];
+      if (servers.length === 0){
+        cont.innerHTML = `<div class="empty-state">
+          <div style="font-size:1.1rem;font-weight:900;color:#fff;margin-bottom:6px">No Servers Yet</div>
+          <div>Click <b>+ New Server</b> above to create your first server 🔥</div>
+        </div>`;
+        return;
+      }
+
+      servers.forEach(s => {
+        s.key = s.key || s.folder;
+        const title = cleanName(s.title) || cleanName(s.name) || cleanName(s.folder) || 'Unnamed Server';
+        const subtitle = cleanName(s.subtitle) || (s.startup_file ? `Main: ${s.startup_file}` : 'Python Server');
+
+        const div = document.createElement('div');
+        div.className = 'card';
+        const cls = statusClass(s.status);
+        const label = (s.status || 'Offline').toUpperCase();
+
+        div.innerHTML = `
+          <div>
+            <div class="srv-title">${escapeHtml(title)}</div>
+            <div class="srv-sub">${escapeHtml(subtitle)}</div>
+          </div>
+          <div class="pill ${cls}"><span class="dot"></span>${escapeHtml(label)}</div>
+        `;
+        div.onclick = () => openServer(s);
+        cont.appendChild(div);
+      });
+    }catch(e){
+      cont.innerHTML = `<div class="empty-state">Could not load servers. Please refresh.</div>`;
+    }
+  }
+
+  function openServer(s) {
+    currentSrv = s;
+    currentPath = '';
+
+    document.getElementById('homeView').style.display = 'none';
+    document.getElementById('serverView').style.display = 'block';
+    document.getElementById('homeBtn').style.display = 'inline-block';
+    document.getElementById('newBtn').style.display = 'none';
+
+    const title = cleanName(s.title) || cleanName(s.name) || cleanName(s.folder) || 'SERVER';
+    document.getElementById('srvHeader').textContent = title;
+    document.getElementById('srvSub').textContent = cleanName(s.subtitle) || 'Manage your server';
+    document.getElementById('mainFileTxt').textContent = cleanName(s.startup_file) || "Click to set";
+
+    switchTab('console');
+  }
+
+  function goHome() {
+    document.getElementById('homeView').style.display='block';
+    document.getElementById('serverView').style.display='none';
+    document.getElementById('homeBtn').style.display='none';
+    document.getElementById('newBtn').style.display='inline-block';
+    clearInterval(poll);
+    loadServers();
+  }
+
+  function switchTab(t) {
+    document.getElementById('tabConsole').classList.toggle('active', t==='console');
+    document.getElementById('tabFiles').classList.toggle('active', t==='files');
+
+    document.getElementById('viewConsole').style.display = t === 'console' ? 'block' : 'none';
+    document.getElementById('viewFiles').style.display = t === 'files' ? 'block' : 'none';
+
+    if(t === 'console') startPolling();
+    else { clearInterval(poll); loadFiles(); }
+  }
+
+  async function startPolling() {
+    if(poll) clearInterval(poll);
+
+    const fn = async () => {
+      try {
+        const r = await fetch(`/server/stats/${encodeURIComponent(currentSrv.key)}`);
+        if (r.redirected){ safeRedirect(r.url); return; }
+        const d = await r.json();
+
+        document.getElementById('logOut').textContent = d.logs || "No logs";
+        document.getElementById('statusTxt').textContent = d.status || 'Offline';
+        document.getElementById('memTxt').textContent = d.mem || '0 MB';
+        document.getElementById('ipTxt').textContent = d.ip || '';
+
+        const running = (d.status === "Running" || d.status === "Installing" || d.status === "Starting");
+        document.getElementById('btnStart').disabled = running;
+
+        const lo = document.getElementById('logOut');
+        lo.scrollTop = lo.scrollHeight;
+      } catch(e) {}
+    };
+
+    fn();
+    poll = setInterval(fn, 2000);
+  }
+
+  async function srvAction(act) {
+    await fetch(`/server/action/${encodeURIComponent(currentSrv.key)}/${act}`, {method:'POST'});
+  }
+
+  function changeStartup() {
+    openM("Set Main File (example: bot.py)", currentSrv.startup_file || "", async (v) => {
+      await fetch(`/server/set-startup/${encodeURIComponent(currentSrv.key)}`, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({file:v})
+      });
+      currentSrv.startup_file = v;
+      document.getElementById('mainFileTxt').textContent = v || "Click to set";
+      closeM();
+    });
+  }
+
+  async function loadFiles() {
+    const r = await fetch(`/files/list/${encodeURIComponent(currentSrv.key)}?path=${encodeURIComponent(currentPath)}`);
+    if (r.redirected){ safeRedirect(r.url); return; }
+    const data = await r.json();
+    if (!data.success) { currentPath = ''; return loadFiles(); }
+
+    document.getElementById("btnBack").style.display = (currentPath && currentPath.length > 0) ? "inline-block" : "none";
+
+    const parts = (data.path || '').split('/').filter(Boolean);
+    let acc = '';
+    const crumbs = [`<span class="crumb"><a href="javascript:void(0)" onclick="jumpPath('')">root</a></span>`];
+    for (const p of parts) {
+      acc = acc ? (acc + '/' + p) : p;
+      crumbs.push(`<span class="sep">/</span><span class="crumb"><a href="javascript:void(0)" onclick="jumpPath('${escapeAttr(acc)}')">${escapeHtml(p)}</a></span>`);
+    }
+    document.getElementById('pathBar').innerHTML = crumbs.join('');
+
+    const rows = [];
+
+    for (const d of (data.dirs || [])) {
+      const name = d.name;
+      rows.push(`
+        <tr>
+          <td><span class="name-link" onclick="openFolder('${escapeAttr(name)}')">📁 ${escapeHtml(name)}</span></td>
+          <td style="color:var(--muted)">—</td>
+          <td class="row-actions">
+            <button class="btn btn-mini" onclick="openFolder('${escapeAttr(name)}')">Open</button>
+            <button class="btn btn-mini" onclick="renameDir('${escapeAttr(name)}')">Rename</button>
+            <button class="btn btn-mini btn-danger" onclick="deleteDir('${escapeAttr(name)}')">Delete</button>
+          </td>
+        </tr>
+      `);
+    }
+
+    for (const f of (data.files || [])) {
+      const relFile = currentPath ? `${currentPath}/${f.name}` : f.name;
+      rows.push(`
+        <tr>
+          <td><span class="name-link" onclick="openEditor('${escapeAttr(relFile)}')">📄 ${escapeHtml(f.name)}</span></td>
+          <td>${escapeHtml(f.size || '')}</td>
+          <td class="row-actions">
+            <button class="btn btn-mini" onclick="renameFilePrompt('${escapeAttr(f.name)}')">Rename</button>
+            <button class="btn btn-mini btn-danger" onclick="deleteFilePrompt('${escapeAttr(f.name)}')">Delete</button>
+          </td>
+        </tr>
+      `);
+    }
+
+    document.getElementById('fileList').innerHTML = rows.join('');
+  }
+
+  function openFolder(name) { currentPath = currentPath ? (currentPath + '/' + name) : name; loadFiles(); }
+  function jumpPath(p) { currentPath = p || ''; loadFiles(); }
+  function goUp() {
+    if (!currentPath) return;
+    const parts = currentPath.split('/').filter(Boolean);
+    parts.pop();
+    currentPath = parts.join('/');
+    loadFiles();
+  }
+
+  function newFolder() {
+    openM("Create Folder", "", async (v) => {
+      await fetch(`/files/mkdir/${encodeURIComponent(currentSrv.key)}`, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({path: currentPath, name: v})
+      });
+      loadFiles();
+      closeM();
+    });
+  }
+
+  function renameDir(oldName) {
+    openM("Rename Folder", oldName, async (v) => {
+      await fetch(`/files/rename/${encodeURIComponent(currentSrv.key)}`, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({path: currentPath, old: oldName, new: v})
+      });
+      loadFiles();
+      closeM();
+    });
+  }
+
+  async function deleteDir(name) {
+    if(!confirm(`Delete folder "${name}" and all inside?`)) return;
+    await fetch(`/files/delete/${encodeURIComponent(currentSrv.key)}`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({path: currentPath, name, kind:'dir'})
+    });
+    loadFiles();
+  }
+
+  function renameFilePrompt(oldName) {
+    openM("Rename File", oldName, async (v) => {
+      await fetch(`/files/rename/${encodeURIComponent(currentSrv.key)}`, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({path: currentPath, old: oldName, new: v})
+      });
+      loadFiles();
+      closeM();
+    });
+  }
+
+  async function deleteFilePrompt(name) {
+    if(!confirm(`Delete ${name}?`)) return;
+    await fetch(`/files/delete/${encodeURIComponent(currentSrv.key)}`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({path: currentPath, name, kind:'file'})
+    });
+    loadFiles();
+  }
+
+  async function doUploadFiles(input) {
+    if (!input.files || !input.files.length) return;
+    const fd = new FormData();
+    for (const f of input.files) fd.append("files", f);
+    await fetch(`/files/upload/${encodeURIComponent(currentSrv.key)}?path=${encodeURIComponent(currentPath)}`, {
+      method:"POST",
+      body: fd
+    });
+    input.value = "";
+    loadFiles();
+  }
+
+  async function doUploadFolder(input) {
+    if (!input.files || !input.files.length) return;
+    const fd = new FormData();
+    for (const f of input.files) {
+      fd.append("files", f);
+      fd.append("relpaths", f.webkitRelativePath || f.name);
+    }
+    await fetch(`/files/upload/${encodeURIComponent(currentSrv.key)}?path=${encodeURIComponent(currentPath)}`, {
+      method:"POST",
+      body: fd
+    });
+    input.value = "";
+    loadFiles();
+  }
+
+  async function openEditor(name) {
+    currentFile = name;
+    document.getElementById('ed-title').textContent = name;
+
+    const res = await fetch(`/files/content/${encodeURIComponent(currentSrv.key)}?file=${encodeURIComponent(name)}`);
+    if (res.redirected){ safeRedirect(res.url); return; }
+
+    const data = await res.json();
+    document.getElementById('ed-area').value = data.content || '';
+    document.getElementById('editor-modal').style.display = 'block';
+  }
+
+  async function saveFile() {
+    await fetch(`/files/save/${encodeURIComponent(currentSrv.key)}`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({file: currentFile, content: document.getElementById('ed-area').value})
+    });
+    alert("Saved ✅");
+  }
+
+  function closeEditor(){ document.getElementById('editor-modal').style.display='none'; }
+
+  function openM(t, v, cb) {
+    document.getElementById('modalBackdrop').style.display='flex';
+    document.getElementById('mTitle').textContent=t;
+    document.getElementById('mIn').value=v || "";
+    document.getElementById('mConfirm').onclick=()=>cb(document.getElementById('mIn').value);
+  }
+  function closeM(){ document.getElementById('modalBackdrop').style.display='none'; }
+
+  document.getElementById('newBtn').onclick = () => openM("New Server Name", "", async (v) => {
+    const res = await fetch('/add', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name:v})
+    });
+    const d = await res.json().catch(()=>({success:false,message:'Error'}));
+    if(!d.success){ alert(d.message || 'Failed'); return; }
+    closeM();
+    loadServers();
+    loadPythonHost();
+  });
+
+  function escapeHtml(s){
+    return (s||'')
+      .replaceAll('&','&amp;')
+      .replaceAll('<','&lt;')
+      .replaceAll('>','&gt;')
+      .replaceAll('"','&quot;')
+      .replaceAll("'","&#039;");
+  }
+  function escapeAttr(s){ return escapeHtml(s).replaceAll("\\","\\\\"); }
+
+  document.addEventListener('DOMContentLoaded', ()=>{
+    loadServers();
+    loadPythonHost();
+  });
+</script>
+</body>
+</html>
